@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análise técnica para o alto desempenho em foguetes nível 4 OBAFOG — IFMS</title>
+
+  <!-- Fontes acadêmicas (com fallback nativo do sistema) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ==================== TOKENS DE CORES INSTITUCIONAIS DO IFMS ==================== */
+    :root {
+      --bg-white: #FFFFFF;
+      --bg-paper: #F6F8F6;
+      --green: #2F9E41;
+      --green-dark: #1B6E2A;
+      --green-soft: #EBF6ED;
+      --ink: #111315;
+      --ink-muted: #2C3034;
+      --gray-text: #525860;
+      --border: #D9E0DA;
+      --border-strong: #111315;
+
+      --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* ==================== RESET E BASE ==================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-white);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background-color: var(--green);
+      color: var(--bg-white);
+    }
+
+    a {
+      color: var(--green-dark);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--green);
+    }
+
+    /* ==================== BARRA SUPERIOR DISCRETA ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-sans);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .topbar-brand {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.76rem;
+    }
+
+    .topbar-nav a {
+      color: var(--gray-text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .topbar-nav a:hover {
+      color: var(--green-dark);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .btn-outline {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--green-dark);
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.35rem 0.7rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--green);
+      background-color: var(--green-soft);
+    }
+
+    .btn-menu {
+      display: none;
+    }
+
+    .mobile-nav {
+      display: none;
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-white);
+      padding: 0.75rem 1.25rem;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+    }
+
+    .mobile-nav.open {
+      display: block;
+    }
+
+    .mobile-nav a {
+      display: block;
+      padding: 0.4rem 0;
+      color: var(--ink-muted);
+      text-decoration: none;
+      border-bottom: 1px solid #EEF1EE;
+    }
+
+    .mobile-nav a:last-child {
+      border-bottom: none;
+    }
+
+    /* ==================== CONTAINER DO ARTIGO ==================== */
+    .article-container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 5rem;
+    }
+
+    section {
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 60px;
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    /* ==================== CABEÇALHO ACADÊMICO ==================== */
+    .front-matter {
+      padding-top: 0;
+      padding-bottom: 2rem;
+      border-bottom: 2px solid var(--green);
+    }
+
+    .inst-label {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--green-dark);
+      margin: 0 0 0.9rem;
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 3.2vw, 2.2rem);
+      line-height: 1.2;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle-en {
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--gray-text);
+      margin: 0.5rem 0 0;
+    }
+
+    .authors-block {
+      margin-top: 1.4rem;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .authors-names {
+      margin: 0;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .authors-names sup {
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    .authors-affil {
+      margin: 0.45rem 0 0;
+      font-size: 0.78rem;
+      color: var(--gray-text);
+      line-height: 1.55;
+    }
+
+    /* ==================== RESUMO ==================== */
+    .abstract-box {
+      margin: 2rem 0 0.5rem;
+      background-color: var(--bg-paper);
+      border-left: 3px solid var(--green);
+      padding: 1.35rem 1.5rem;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .abstract-title {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--green-dark);
+      margin: 0 0 0.6rem;
+    }
+
+    .abstract-box p {
+      margin: 0;
+      font-size: 0.95rem;
+      text-align: justify;
+      color: var(--ink-muted);
+    }
+
+    .keywords {
+      margin-top: 0.9rem !important;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: 0.78rem !important;
+      text-align: left !important;
+      color: var(--gray-text) !important;
+    }
+
+    /* ==================== TIPOGRAFIA DE SEÇÕES ==================== */
+    h2 {
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 1.1rem;
+      line-height: 1.3;
+    }
+
+    h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 1.6rem 0 0.65rem;
+      line-height: 1.35;
+    }
+
+    p.prose {
+      margin: 0 0 1rem;
+      font-size: 1rem;
+      color: var(--ink-muted);
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    p.prose:last-child {
+      margin-bottom: 0;
+    }
+
+    ol.prose-list {
+      margin: 0.75rem 0 0;
+      padding-left: 1.35rem;
+      color: var(--ink-muted);
+    }
+
+    ol.prose-list li {
+      margin-bottom: 0.75rem;
+      text-align: justify;
+    }
+
+    /* ==================== EQUAÇÕES ==================== */
+    .equation {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background-color: var(--bg-paper);
+      border-left: 2px solid var(--green);
+      padding: 0.8rem 1rem;
+      margin: 1rem 0 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--ink);
+      overflow-x: auto;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .eq-num {
+      font-size: 0.76rem;
+      color: var(--gray-text);
+      flex-shrink: 0;
+    }
+
+    .mono-inline {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    /* ==================== TABELAS ACADÊMICAS (BOOKTABS) ==================== */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.1rem 0;
+    }
+
+    .table-caption {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      color: var(--gray-text);
+      margin: 0 0 0.5rem;
+    }
+
+    table.academic {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      border-top: 2px solid var(--border-strong);
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    table.academic th {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      font-weight: 600;
+      color: var(--ink);
+      border-bottom: 1px solid var(--border-strong);
+      background-color: var(--bg-paper);
+    }
+
+    table.academic td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid #E8ECE8;
+      color: var(--ink-muted);
+      vertical-align: top;
+    }
+
+    table.academic tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .text-green {
+      color: var(--green-dark) !important;
+      font-weight: 600;
+    }
+
+    /* ==================== FIGURAS E GRÁFICOS SVG NATIVOS ==================== */
+    .figure-box {
+      margin: 1.2rem 0 2rem;
+      border: 1px solid var(--border);
+      background-color: var(--bg-white);
+      padding: 1rem 1rem 0.85rem;
+      border-radius: 4px;
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      background-color: var(--ink);
+      color: var(--bg-white);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      line-height: 1.35;
+      padding: 0.4rem 0.65rem;
+      border-radius: 4px;
+      white-space: nowrap;
+      transition: opacity 0.12s ease;
+      z-index: 10;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    figcaption {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      color: var(--gray-text);
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid #EEF1EE;
+      line-height: 1.45;
+    }
+
+    /* ==================== ACCORDION: 4.3 OPINIÕES DOS AUTORES ==================== */
+    .accordion-list {
+      margin-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .accordion-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      background: var(--bg-white);
+      border: none;
+      padding: 1rem 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: background-color 0.15s ease;
+    }
+
+    .accordion-trigger:hover {
+      background-color: var(--bg-paper);
+    }
+
+    .accordion-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .accordion-author {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--green-dark);
+      margin-top: 0.15rem;
+    }
+
+    .accordion-icon {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--green);
+      border-radius: 4px;
+      color: var(--green-dark);
+      background-color: var(--green-soft);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .accordion-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease;
+    }
+
+    .accordion-panel-inner {
+      padding: 0 0.5rem 1.15rem 0.9rem;
+      margin-left: 0.25rem;
+      border-left: 2px solid var(--green);
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      color: var(--ink-muted);
+      text-align: justify;
+    }
+
+    /* ==================== APÊNDICE COMPUTACIONAL (CALCULADORAS) ==================== */
+    .calc-card {
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.35rem;
+      margin: 1.25rem 0 1.75rem;
+      font-family: var(--font-sans);
+    }
+
+    .calc-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .calc-header h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+    }
+
+    .fixed-conditions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+      font-size: 0.76rem;
+      color: var(--gray-text);
+    }
+
+    .fixed-pill {
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      border-radius: 4px;
+    }
+
+    .fixed-pill strong {
+      color: var(--ink);
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.4rem;
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+      cursor: pointer;
+      margin: 0.25rem 0;
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gray-text);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.5rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .result-box {
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.9rem 1rem;
+    }
+
+    .result-box.primary {
+      border-color: var(--green);
+      background-color: var(--green-soft);
+    }
+
+    .result-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--gray-text);
+      margin: 0;
+    }
+
+    .result-box.primary .result-label {
+      color: var(--green-dark);
+    }
+
+    .result-value {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0.2rem 0 0;
+    }
+
+    .result-box.primary .result-value {
+      color: var(--green-dark);
+    }
+
+    .result-sub {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--gray-text);
+      margin: 0.15rem 0 0;
+    }
+
+    .safety-alert {
+      display: none;
+      background-color: var(--bg-white);
+      border: 1px solid var(--ink);
+      border-left: 4px solid var(--ink);
+      border-radius: 4px;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.78rem;
+      color: var(--ink);
+      margin-bottom: 0.9rem;
+    }
+
+    .safety-alert.visible {
+      display: block;
+    }
+
+    .meta-strip {
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.75rem 0.95rem;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 1.25rem;
+    }
+
+    /* Régua minimalista de Margem Estática */
+    .me-ruler-wrap {
+      margin-top: 1rem;
+      background-color: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.9rem 1rem;
+    }
+
+    .me-ruler-track {
+      position: relative;
+      height: 8px;
+      background-color: #E5EAE6;
+      border-radius: 4px;
+      margin: 1.5rem 0 1.2rem;
+    }
+
+    .me-marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--bg-white);
+    }
+
+    .me-marker.cg {
+      background-color: var(--ink);
+    }
+
+    .me-marker.cp {
+      background-color: var(--green);
+    }
+
+    .me-marker-label {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .me-marker.cg .me-marker-label {
+      bottom: 18px;
+      color: var(--ink);
+    }
+
+    .me-marker.cp .me-marker-label {
+      top: 18px;
+      color: var(--green-dark);
+    }
+
+    /* ==================== DESTAQUE ARQUIVOS 3D E TABELA EXPANSÍVEL ==================== */
+    .callout-green {
+      background-color: var(--bg-paper);
+      border-left: 3px solid var(--green);
+      padding: 1.15rem 1.35rem;
+      border-radius: 0 4px 4px 0;
+      font-family: var(--font-sans);
+      margin-top: 1.5rem;
+    }
+
+    .callout-green p {
+      margin: 0 0 0.55rem;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    .collapsible-table-wrap {
+      display: none;
+      margin-top: 0.75rem;
+    }
+
+    .collapsible-table-wrap.open {
+      display: block;
+    }
+
+    /* ==================== REFERÊNCIAS E RODAPÉ ==================== */
+    .ref-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .ref-list li {
+      margin-bottom: 0.7rem;
+      padding-left: 1.5rem;
+      text-indent: -1.5rem;
+      line-height: 1.55;
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--green);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      color: var(--gray-text);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    /* ==================== RESPONSIVIDADE ==================== */
+    @media (max-width: 720px) {
+      .topbar-nav {
+        display: none;
+      }
+
+      .btn-menu {
+        display: inline-block;
+      }
+
+      .article-container {
+        padding: 1.75rem 1rem 4rem;
+      }
+    }
+
+    /* ==================== IMPRESSÃO / PDF ==================== */
+    @media print {
+
+      .topbar,
+      .no-print {
+        display: none !important;
+      }
+
+      .article-container {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .accordion-panel {
+        max-height: none !important;
+      }
+
+      .collapsible-table-wrap {
+        display: block !important;
+      }
+
+      a {
+        color: var(--ink) !important;
+        text-decoration: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ==================== BARRA SUPERIOR DISCRETA ==================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#topo" class="topbar-brand">IFMS · TCC OBAFOG Nível 4</a>
+
+      <nav class="topbar-nav" aria-label="Sumário do artigo">
+        <a href="#introducao">1. Introdução</a>
+        <a href="#teoria">2. Teoria</a>
+        <a href="#metodologia">3. Metodologia</a>
+        <a href="#resultados">4. Resultados</a>
+        <a href="#calculadoras">5. Apêndice</a>
+        <a href="#base-3d">6. Base &amp; 3D</a>
+        <a href="#conclusao">7. Conclusão</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="printBtn" type="button" class="btn-outline">Imprimir / PDF</button>
+        <button id="menuToggle" type="button" class="btn-outline btn-menu" aria-expanded="false">Sumário</button>
+      </div>
+    </div>
+
+    <div id="mobileNav" class="mobile-nav">
+      <a href="#introducao">1. Introdução</a>
+      <a href="#teoria">2. Fundamentação Teórica</a>
+      <a href="#metodologia">3. Metodologia e Fases do Lançamento</a>
+      <a href="#resultados">4. Resultados, Discussão e Opiniões</a>
+      <a href="#calculadoras">5. Apêndice Computacional</a>
+      <a href="#base-3d">6. Base de Lançamento e Arquivos 3D</a>
+      <a href="#conclusao">7. Conclusão e Referências</a>
+    </div>
+  </header>
+
+  <!-- ==================== CORPO DO ARTIGO ==================== -->
+  <main id="topo" class="article-container">
+
+    <!-- CABEÇALHO ACADÊMICO -->
+    <section class="front-matter">
+      <p class="inst-label">Instituto Federal de Educação, Ciência e Tecnologia de Mato Grosso do Sul (IFMS) · Trabalho
+        de Conclusão de Curso</p>
+      <h1>Análise técnica para o alto desempenho em foguetes nível 4 OBAFOG</h1>
+      <p class="subtitle-en">Technical analysis for high performance in level 4 OBAFOG rockets</p>
+
+      <div class="authors-block">
+        <p class="authors-names">
+          João Pedro Pinha de Medeiros<sup>1</sup>,
+          Luís Gustavo Silva Fortunato<sup>1</sup>,
+          Eduardo Kalven da Silva Lino<sup>1</sup>
+          <span style="font-weight:400; color:var(--gray-text);">· Orientação:</span>
+          Ronivan Souza da Silva Suttini<sup>2</sup>
+        </p>
+        <p class="authors-affil">
+          <sup>1</sup> Estudantes do Instituto Federal de Mato Grosso do Sul (IFMS) — Mato Grosso do Sul, Brasil.<br />
+          <sup>2</sup> Professor Orientador, Instituto Federal de Mato Grosso do Sul (IFMS).
+        </p>
+      </div>
+
+      <!-- RESUMO -->
+      <div class="abstract-box">
+        <h2 class="abstract-title">Resumo</h2>
+        <p>
+          A construção de foguetes de garrafa PET é amplamente utilizada em atividades educacionais e em competições
+          estudantis, como a Olimpíada Brasileira de Astronomia e Astronáutica (OBA), por meio da modalidade
+          experimental OBAFOG. No Nível 4, a propulsão ocorre pela reação química entre vinagre e bicarbonato de sódio,
+          exigindo conhecimentos integrados de Física, Química e Matemática. Apesar da elevada participação estudantil,
+          grande parte da literatura restringe-se ao ensino de conceitos básicos, levando equipes a evoluírem por
+          tentativa e erro. Este trabalho analisa de forma teórica e experimental os principais fatores que governam o
+          desempenho desses foguetes — proporção entre reagentes, volume e temperatura do vinagre, pressão interna,
+          estabilidade aerodinâmica (margem estática) e geometria externa (ogiva, saia e aletas). Os resultados
+          sistematizam parâmetros técnicos confiáveis e fundamentam a configuração da equipe APEX, que atingiu o alcance
+          prático de <strong>438,3 metros</strong>.
+        </p>
+        <p class="keywords">
+          <strong>Palavras-chave:</strong> foguete de garrafa PET; OBAFOG; reação química; estabilidade aerodinâmica;
+          desempenho; lançamento.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 1. INTRODUÇÃO ==================== -->
+    <section id="introducao">
+      <h2>1. Introdução</h2>
+      <p class="prose">
+        As olimpíadas científicas têm se consolidado como instrumentos relevantes de incentivo à educação científica e
+        ao desenvolvimento do pensamento investigativo no Brasil. Entre essas iniciativas, destacam-se a Olimpíada
+        Brasileira de Astronomia e Astronáutica (OBA) e a modalidade experimental OBAFOG, que propõe a construção e o
+        lançamento de foguetes confeccionados com materiais de baixo custo, como garrafas PET.
+      </p>
+      <p class="prose">
+        No Nível 4 da OBAFOG, a propulsão ocorre por meio da reação química entre vinagre e bicarbonato de sódio,
+        responsável pela produção de dióxido de carbono (CO₂) e pelo consequente aumento da pressão interna. Embora os
+        princípios físicos fundamentem-se nas Leis de Newton, o desempenho competitivo depende de variáveis técnicas
+        como distribuição de massa, estabilidade aerodinâmica, geometria estrutural e condições de lançamento.
+      </p>
+      <p class="prose">
+        Levantamentos na literatura indicam que a maioria das publicações aborda foguetes de garrafa PET apenas como
+        recurso pedagógico introdutório, havendo poucos estudos voltados à análise técnica e à otimização de desempenho.
+        Diante dessa lacuna, este trabalho investiga sistematicamente os fatores que influenciam a pressão interna, a
+        estabilidade e o alcance na OBAFOG Nível 4, reunindo fundamentos teóricos e dados experimentais para auxiliar
+        estudantes e equipes iniciantes.
+      </p>
+    </section>
+
+    <!-- ==================== 2. FUNDAMENTAÇÃO TEÓRICA ==================== -->
+    <section id="teoria">
+      <h2>2. Fundamentação Teórica</h2>
+
+      <h3>2.1 Reação Química e Pressão Interna</h3>
+      <p class="prose">
+        A propulsão baseia-se na reação ácido-base entre o ácido acético (CH₃COOH), presente no vinagre, e o bicarbonato
+        de sódio (NaHCO₃), em proporção estequiométrica molar teórica de 1:1, produzindo acetato de sódio, água e
+        dióxido de carbono gasoso:
+      </p>
+      <div class="equation">
+        <span>CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂↑</span>
+        <span class="eq-num">(1)</span>
+      </div>
+      <p class="prose">
+        O CO₂ confinado exerce força normal (Fₙ) sobre a área interna da garrafa (A), elevando a pressão (<span
+          class="mono-inline">P = Fₙ / A</span>). Sob temperatura constante, pressão e volume relacionam-se inversamente
+        pela Lei de Boyle (<span class="mono-inline">P·V = constante</span>). De forma completa, a Lei dos Gases Ideais
+        relaciona pressão, volume disponível para o gás (V), quantidade de matéria (n), constante universal (<span
+          class="mono-inline">R = 8,314 J·mol⁻¹·K⁻¹</span>) e temperatura absoluta (T):
+      </p>
+      <div class="equation">
+        <span>P · V = n · R · T</span>
+        <span class="eq-num">(2)</span>
+      </div>
+      <p class="prose">
+        Na literatura aplicada a foguetes PET, Fonseca et al. (2018) propuseram o modelo <span class="mono-inline">P =
+          235,5·Vᵥ / (X − Vᵥ)</span>, enquanto Lapolli e Coelho (2020) ajustaram o modelo empírico polinomial <span
+          class="mono-inline">P = 105,21Vᵥ + 45,6716Vᵥ² + 19,668Vᵥ³</span> (em psi, para Vᵥ em litros), ressaltando que
+        vazamentos, temperatura ambiente e deformações estruturais da garrafa tornam indispensável a validação
+        experimental.
+      </p>
+
+      <h3>2.2 Leis de Newton e Conservação do Momento Linear</h3>
+      <p class="prose">
+        Ao liberar o sistema de vedação, a ejeção do fluido pelo gargalo gera uma força de reação de mesma intensidade e
+        sentido oposto que impulsiona o foguete (Terceira Lei de Newton). A velocidade de ejeção (Vₑ) aumenta com a
+        pressão interna (P) e diminui com a densidade do fluido (ρ), transferindo momento linear (<span
+          class="mono-inline">p = m·v</span>) ao foguete:
+      </p>
+      <div class="equation">
+        <span>Vₑ = √(2P / ρ) &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; p = m · v</span>
+        <span class="eq-num">(3)</span>
+      </div>
+
+      <h3>2.3 Estabilidade Aerodinâmica, Margem Estática e Método de Barrowman</h3>
+      <p class="prose">
+        A estabilidade em voo exige que o Centro de Gravidade (CG) — obtido experimentalmente pelo método do barbante
+        com o foguete montado e sem reagentes — esteja à frente do Centro de Pressão (CP), ponto resultante das forças
+        aerodinâmicas. O CP pode ser estimado pelo método do recorte em papelão e calculado teoricamente pelo Método de
+        Barrowman (1967), que pondera os coeficientes de força normal (C_N) e posições aerodinâmicas (X) da ogiva (N),
+        transição (T) e aletas (F):
+      </p>
+      <div class="equation">
+        <span>X_CP = [ (C_N)_N·X_N + (C_N)_T·X_T + (C_N)_F·X_F ] / [ (C_N)_N + (C_N)_T + (C_N)_F ]</span>
+        <span class="eq-num">(4)</span>
+      </div>
+      <p class="prose">
+        A estabilidade é quantificada pela Margem Estática (ME), em função do maior diâmetro do foguete (D):
+      </p>
+      <div class="equation">
+        <span>ME = (CP − CG) / D</span>
+        <span class="eq-num">(5)</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="academic">
+          <thead>
+            <tr>
+              <th>Critério</th>
+              <th>Classificação</th>
+              <th>Comportamento em voo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-inline">ME &lt; 1</td>
+              <td>Estabilidade insuficiente</td>
+              <td>Tendência a oscilações e perda de trajetória.</td>
+            </tr>
+            <tr>
+              <td class="mono-inline text-green">ME = 1</td>
+              <td class="text-green">Estabilidade adequada</td>
+              <td>Equilíbrio ideal entre momentos restauradores e trajetória estável.</td>
+            </tr>
+            <tr>
+              <td class="mono-inline">ME &gt; 1</td>
+              <td>Estabilidade excessiva</td>
+              <td>Maior sensibilidade a desvios provocados por ventos laterais.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.4 Arrasto Aerodinâmico e Movimento Parabólico</h3>
+      <p class="prose">
+        Durante o voo, a força de arrasto (F_d) opõe-se ao deslocamento e dissipa energia cinética, dependendo do
+        coeficiente de arrasto (C_d), da densidade do ar (ρ), da área frontal (A) e da velocidade (v). Encerrada a
+        propulsão, o foguete descreve uma trajetória balística sujeita à gravidade e à resistência do ar:
+      </p>
+      <div class="equation">
+        <span>F_d = ½ · C_d · ρ · A · v² &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; x = v₀·cos(θ)·t
+          &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; y = v₀·sen(θ)·t − ½·g·t²</span>
+        <span class="eq-num">(6)</span>
+      </div>
+    </section>
+
+    <!-- ==================== 3. METODOLOGIA E FASES DO LANÇAMENTO ==================== -->
+    <section id="metodologia">
+      <h2>3. Metodologia e Fases do Lançamento</h2>
+      <p class="prose">
+        A pesquisa caracteriza-se como teórico-experimental de abordagem quantitativa. O protocolo padronizou a garrafa
+        PET de 1,5 L, o vinagre com 4% de ácido acético e o sistema de vedação, variando apenas uma variável
+        independente por etapa. As massas de bicarbonato foram pesadas em balança digital (resolução 0,1 g), a
+        temperatura controlada por termômetro digital (0,1 °C) e a pressão máxima registrada em triplicata por manômetro
+        digital (0 a 200 psi, resolução 0,1 psi).
+      </p>
+
+      <h3>3.1 Fases do Lançamento</h3>
+      <p class="prose">
+        O movimento do foguete de garrafa PET durante o lançamento divide-se em três fases principais:
+      </p>
+      <ol class="prose-list">
+        <li>
+          <strong>Primeira fase (empuxo da água):</strong> ocorre a ejeção predominante do líquido pelo gargalo, gerando
+          empuxo por conservação da quantidade de movimento. A aceleração sofre uma breve queda inicial e, em seguida,
+          cresce até um pico ao final dessa etapa, pois a redução de massa do foguete supera a queda gradual da pressão
+          interna.
+        </li>
+        <li>
+          <strong>Segunda fase (empuxo da mistura água-ar):</strong> após quase todo o líquido ser expelido, ocorre a
+          ejeção final do fluido restante juntamente com o CO₂ comprimido e o vapor de água. A aceleração cai
+          abruptamente devido à rápida despressurização do sistema, restando apenas um empuxo residual até seu
+          esgotamento.
+        </li>
+        <li>
+          <strong>Terceira fase (regime balístico):</strong> sem empuxo, o arrasto aerodinâmico e a gravidade passam a
+          governar o movimento, desacelerando progressivamente o foguete ao longo da trajetória.
+        </li>
+      </ol>
+    </section>
+
+    <!-- ==================== 4. RESULTADOS E DISCUSSÃO ==================== -->
+    <section id="resultados">
+      <h2>4. Resultados e Discussão</h2>
+
+      <!-- 4.1 Gráficos Experimentais -->
+      <h3>4.1 Ensaios de Pressurização Química</h3>
+      <p class="prose">
+        <strong>Proporção de bicarbonato de sódio (Gráfico 1):</strong> com 500 mL de vinagre a 4% (25 ± 2 °C), elevar a
+        massa de bicarbonato de 28 g para 42 g aumentou a pressão máxima média de 73 psi para 80 psi. Para 56 g e 70 g,
+        a pressão permaneceu constante em 80 psi, demonstrando que o ácido acético atua como reagente limitante a partir
+        de 42 g. Adotou-se 56 g como padrão nos ensaios seguintes.
+      </p>
+      <figure class="figure-box">
+        <div class="chart-stage" id="chart1Wrap">
+          <div class="chart-tooltip" id="tip1"></div>
+        </div>
+        <figcaption>
+          <strong>Gráfico 1</strong> — Influência da massa de bicarbonato de sódio na pressão interna máxima (500 mL de
+          vinagre a 4%, garrafa PET 1,5 L, 25 °C). Passe o cursor ou toque nos pontos para inspecionar os valores.
+        </figcaption>
+      </figure>
+
+      <p class="prose">
+        <strong>Influência da temperatura do vinagre (Gráfico 2):</strong> mantendo 500 mL de vinagre (4%) e 56 g de
+        bicarbonato, o aquecimento do vinagre de 40 °C (313,15 K) para 50 °C (323,15 K) e 60 °C (333,15 K) elevou a
+        pressão máxima de 87 psi para 90 psi e 95 psi, respectivamente, refletindo maior velocidade de reação e energia
+        cinética molecular (<span class="mono-inline">P = 0,0107T² + 0,1173T + 46,557</span>; <span
+          class="mono-inline">R² = 1,0000</span>).
+      </p>
+      <figure class="figure-box">
+        <div class="chart-stage" id="chart2Wrap">
+          <div class="chart-tooltip" id="tip2"></div>
+        </div>
+        <figcaption>
+          <strong>Gráfico 2</strong> — Influência da temperatura do vinagre na pressão interna máxima (500 mL a 4%, 56 g
+          de bicarbonato).
+        </figcaption>
+      </figure>
+
+      <p class="prose">
+        <strong>Volume de vinagre (Gráfico 3):</strong> variando o volume de 200 mL até 1000 mL (com 56 g de
+        bicarbonato), a pressão cresceu linearmente de 30 psi para 173 psi, ajustando-se à regressão <span
+          class="mono-inline">P = 0,178V − 7,2</span> com elevado coeficiente de determinação (<span
+          class="mono-inline">R² = 0,9998</span>).
+      </p>
+      <figure class="figure-box">
+        <div class="chart-stage" id="chart3Wrap">
+          <div class="chart-tooltip" id="tip3"></div>
+        </div>
+        <figcaption>
+          <strong>Gráfico 3</strong> — Relação entre o volume de vinagre e a pressão interna do foguete (56 g de
+          bicarbonato). Ajuste linear: P = 0,178V − 7,2 (R² = 0,9998).
+        </figcaption>
+      </figure>
+
+      <!-- 4.2 Saia Aerodinâmica -->
+      <h3>4.2 Ensaio Qualitativo da Saia Aerodinâmica</h3>
+      <p class="prose">
+        A visualização do escoamento com água sobre a superfície externa da garrafa evidenciou que, sem a saia, ocorre
+        forte perturbação do fluxo na região de redução do gargalo, favorecendo separação de camada limite e
+        turbulência. Com a saia aerodinâmica, o fluxo apresenta transição contínua e uniforme até a base, contribuindo
+        para a redução do arrasto.
+      </p>
+      <p class="prose" style="font-family: var(--font-sans); font-size: 0.84rem; text-align: left;">
+        <strong>Registros em vídeo dos ensaios práticos:</strong>
+        <a href="https://drive.google.com/file/d/1vhGlMJvN-qrrB3fgaQ7wgLLWVoQiqome/view?usp=drive_link" target="_blank"
+          rel="noopener noreferrer">Ensaio com saia aerodinâmica</a>
+        &nbsp;|&nbsp;
+        <a href="https://drive.google.com/file/d/1F-PaP_pMbXKBK-Fk7XJTqURdT81cNgvp/view?usp=drive_link" target="_blank"
+          rel="noopener noreferrer">Ensaio sem saia aerodinâmica</a>
+      </p>
+
+      <!-- 4.3 NOVO: OPINIÕES E ANÁLISES DOS AUTORES (3 TÓPICOS EXPANSÍVEIS) -->
+      <h3>4.3 Opiniões e Análises dos Autores</h3>
+      <p class="prose">
+        Abaixo, os integrantes da equipe apresentam suas percepções técnicas e reflexões práticas sobre os três eixos
+        centrais do projeto. Clique em cada tópico para expandir a análise:
+      </p>
+
+      <div class="accordion-list" id="opinionsAccordion">
+        <!-- Tópico 1 -->
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="op-panel-1">
+            <span>
+              <span class="accordion-title">1. Propulsão química e controle da pressão interna</span>
+              <span class="accordion-author">Opinião de João Pedro Pinha de Medeiros</span>
+            </span>
+            <span class="accordion-icon" aria-hidden="true">+</span>
+          </button>
+          <div id="op-panel-1" class="accordion-panel" role="region">
+            <div class="accordion-panel-inner">
+              Na prática de competições como a OBAFOG, é muito comum acreditar que adicionar cada vez mais bicarbonato
+              de sódio garante lançamentos mais longos. Os ensaios do TCC mostraram exatamente o contrário: com 500 mL
+              de vinagre a 4%, a pressão estabilizou em um platô de 80 psi a partir de 42 g, provando que o ácido
+              acético se torna o reagente limitante e que o excesso de sólido apenas adiciona massa inútil. Compreender
+              esse limite — somado à linearidade do volume de vinagre e ao ganho térmico — permitiu substituir a
+              tentativa e erro por previsibilidade real, tornando cada lançamento muito mais consistente e seguro.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tópico 2 -->
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="op-panel-2">
+            <span>
+              <span class="accordion-title">2. Estabilidade aerodinâmica, margem estática e uso da saia</span>
+              <span class="accordion-author">Opinião de Luís Gustavo Silva Fortunato</span>
+            </span>
+            <span class="accordion-icon" aria-hidden="true">+</span>
+          </button>
+          <div id="op-panel-2" class="accordion-panel" role="region">
+            <div class="accordion-panel-inner">
+              De nada adianta atingir pressões elevadas se o foguete perder estabilidade logo após deixar a base.
+              Aplicar o Método de Barrowman em conjunto com a determinação experimental do centro de gravidade foi
+              decisivo para manter a margem estática próxima de 1, garantindo que o CG permanecesse à frente do CP sem
+              tornar o foguete excessivamente sensível a ventos laterais. Além disso, o ensaio qualitativo com água
+              deixou visualmente evidente o papel da saia aerodinâmica: ao suavizar a transição na região do gargalo,
+              evita-se a separação brusca do escoamento, reduzindo a turbulência na base e preservando energia cinética
+              durante o voo.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tópico 3 -->
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="op-panel-3">
+            <span>
+              <span class="accordion-title">3. Construção, impressão 3D e desempenho na OBAFOG</span>
+              <span class="accordion-author">Opinião de Eduardo Kalven da Silva Lino</span>
+            </span>
+            <span class="accordion-icon" aria-hidden="true">+</span>
+          </button>
+          <div id="op-panel-3" class="accordion-panel" role="region">
+            <div class="accordion-panel-inner">
+              A marca de 438,3 metros alcançada pela equipe APEX não veio de um único componente isolado, mas da
+              integração precisa entre a base de lançamento instrumentada em PVC — que deu repetibilidade, vedação
+              confiável e leitura exata de pressão — e a fabricação em impressão 3D da ogiva, da saia e das aletas com
+              alinhamento rigoroso. Disponibilizar gratuitamente esses arquivos 3D e a lista completa de materiais da
+              base é, para nós, uma das partes mais importantes do TCC: queremos que novas equipes do IFMS e de todo o
+              Brasil comecem com uma referência técnica sólida e possam ir ainda mais longe.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. APÊNDICE COMPUTACIONAL ==================== -->
+    <section id="calculadoras">
+      <h2>5. Apêndice Computacional</h2>
+      <p class="prose">
+        As ferramentas interativas abaixo permitem explorar diretamente os resultados experimentais obtidos neste
+        trabalho e verificar a estabilidade geométrica de projetos de foguetes Nível 4.
+      </p>
+
+      <!-- 5.1 Estimativa Empírica de Pressão Interna (Calibrada Estritamente no TCC) -->
+      <div class="calc-card">
+        <div class="calc-header">
+          <h3>5.1 Estimativa Empírica de Pressão Interna (Dados do TCC)</h3>
+          <button id="btnResetTCC" type="button" class="btn-outline">Restaurar Padrão (80,0 psi)</button>
+        </div>
+
+        <div class="fixed-conditions">
+          <span class="fixed-pill">Condição fixa: <strong>Garrafa PET 1,5 L</strong></span>
+          <span class="fixed-pill">Condição fixa: <strong>Vinagre 4% ácido acético</strong></span>
+        </div>
+
+        <div class="slider-grid">
+          <div class="control-group">
+            <label for="slVolume">
+              <span>Volume de vinagre</span>
+              <span class="control-val" id="valVolume">500 mL</span>
+            </label>
+            <input id="slVolume" type="range" min="200" max="1000" step="10" value="500" />
+            <div class="range-bounds"><span>200 mL</span><span>1000 mL</span></div>
+          </div>
+
+          <div class="control-group">
+            <label for="slBicarb">
+              <span>Massa de bicarbonato</span>
+              <span class="control-val" id="valBicarb">56 g</span>
+            </label>
+            <input id="slBicarb" type="range" min="14" max="84" step="1" value="56" />
+            <div class="range-bounds"><span>14 g</span><span>84 g</span></div>
+          </div>
+
+          <div class="control-group">
+            <label for="slTemp">
+              <span>Temperatura do vinagre</span>
+              <span class="control-val" id="valTemp">25 °C</span>
+            </label>
+            <input id="slTemp" type="range" min="25" max="60" step="1" value="25" />
+            <div class="range-bounds"><span>25 °C</span><span>60 °C</span></div>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-box primary">
+            <p class="result-label">Pressão Interna Estimada</p>
+            <p class="result-value" id="outPsi">80,0 psi</p>
+            <p class="result-sub" id="outBar">5,52 bar</p>
+          </div>
+          <div class="result-box">
+            <p class="result-label">Ganho Térmico (vs. 25 °C)</p>
+            <p class="result-value" id="outThermal">+0,0 psi</p>
+            <p class="result-sub" id="outTempK">298,15 K</p>
+          </div>
+        </div>
+
+        <div id="safetyAlert" class="safety-alert">
+          <strong>Alerta de segurança (&gt; 120 psi):</strong> Pressão elevada para garrafas PET comuns. Utilize
+          proteção ocular, distância segura e acionamento remoto por corda.
+        </div>
+
+        <div class="meta-strip">
+          <span><strong>Reagente limitante:</strong> <span id="outLimitante" class="text-green">Ácido acético (platô ≥
+              42 g)</span></span>
+          <span><strong>Referência Gráfico 3:</strong> <span class="mono-inline">P = 0,178V − 7,2 (R² =
+              0,9998)</span></span>
+        </div>
+      </div>
+
+      <!-- 5.2 Calculadora de Margem Estática -->
+      <div class="calc-card">
+        <div class="calc-header">
+          <h3>5.2 Calculadora de Margem Estática — ME = (CP − CG) / D</h3>
+        </div>
+
+        <div class="slider-grid">
+          <div class="control-group">
+            <label for="inCP"><span>Centro de Pressão — CP (cm)</span></label>
+            <input id="inCP" type="number" step="0.5" value="38.0" />
+          </div>
+          <div class="control-group">
+            <label for="inCG"><span>Centro de Gravidade — CG (cm)</span></label>
+            <input id="inCG" type="number" step="0.5" value="28.5" />
+          </div>
+          <div class="control-group">
+            <label for="inD"><span>Maior Diâmetro — D (cm)</span></label>
+            <input id="inD" type="number" step="0.1" min="1" value="9.5" />
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-box primary">
+            <p class="result-label">Margem Estática (ME)</p>
+            <p class="result-value" id="outME">1,00</p>
+            <p class="result-sub" id="outMEStatus">Estabilidade adequada</p>
+          </div>
+          <div class="result-box">
+            <p class="result-label">Diagnóstico Aerodinâmico</p>
+            <p style="margin:0.35rem 0 0; font-size:0.82rem; color:var(--ink-muted); line-height:1.45;" id="outMEDesc">
+              O CG está à frente do CP na proporção ideal (ME ≈ 1), favorecendo voo estável.
+            </p>
+          </div>
+        </div>
+
+        <!-- Régua Horizontal Minimalista -->
+        <div class="me-ruler-wrap">
+          <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--gray-text);">
+            <span>Ponta da Ogiva (0 cm)</span>
+            <span>Base / Aletas</span>
+          </div>
+          <div class="me-ruler-track">
+            <div id="markCG" class="me-marker cg" style="left: 45%;">
+              <span class="me-marker-label" id="lblCG">CG</span>
+            </div>
+            <div id="markCP" class="me-marker cp" style="left: 65%;">
+              <span class="me-marker-label" id="lblCP">CP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. BASE DE LANÇAMENTO E ARQUIVOS 3D ==================== -->
+    <section id="base-3d">
+      <h2>6. Base de Lançamento e Arquivos 3D (Equipe APEX)</h2>
+      <p class="prose">
+        A base de testes e lançamentos foi construída com tubos e conexões de PVC (25 mm e 20 mm), registro de válvula
+        de esfera 3/4", manômetro (0–230 psi) e gatilho de acionamento remoto com cordas de poliéster de 5 m,
+        assegurando repetibilidade e segurança operacional.
+      </p>
+
+      <div style="margin: 1rem 0;">
+        <button id="toggleTableBtn" type="button" class="btn-outline" aria-expanded="false">
+          + Exibir Tabela 1 completa (36 materiais da base de lançamento)
+        </button>
+
+        <div id="materialsTableWrap" class="collapsible-table-wrap table-wrap">
+          <p class="table-caption"><strong>Tabela 1</strong> — Materiais utilizados na construção da base de lançamento
+            experimental.</p>
+          <table class="academic">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Material / Especificação</th>
+                <th>Qtd.</th>
+              </tr>
+            </thead>
+            <tbody id="materialsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="callout-green">
+        <p style="font-weight:700; color:var(--ink); font-size:0.94rem;">
+          Disponibilização dos Arquivos 3D — Equipe APEX (Marca de 438,3 metros)
+        </p>
+        <p>
+          Os modelos 3D da <strong>ogiva, saia aerodinâmica e aletas</strong> correspondentes à configuração que
+          alcançou nosso melhor resultado prático (<strong>438,3 metros</strong>) estão disponíveis gratuitamente para
+          outras equipes e futuros projetos:
+        </p>
+        <a href="https://drive.google.com/drive/folders/1NbOmzyuo_Ws9sjEAcTO99yoJVvqjyITx?usp=sharing" target="_blank"
+          rel="noopener noreferrer" style="font-size:0.84rem; font-weight:600;">
+          Acessar pasta de Arquivos 3D no Google Drive →
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== 7. CONCLUSÃO E REFERÊNCIAS ==================== -->
+    <section id="conclusao">
+      <h2>7. Conclusão</h2>
+      <p class="prose">
+        Os estudos teóricos e ensaios experimentais demonstraram que o alto desempenho de foguetes de garrafa PET no
+        Nível 4 da OBAFOG resulta da combinação equilibrada entre propulsão química, condições térmicas, estabilidade
+        aerodinâmica e geometria construtiva. Comprovou-se que o excesso de bicarbonato acima do limite estequiométrico
+        do vinagre não eleva a pressão interna, enquanto o volume e a temperatura do vinagre exercem influência direta e
+        previsível sobre a pressurização.
+      </p>
+      <p class="prose">
+        Adicionalmente, o controle da margem estática (ME ≈ 1) e o emprego da saia aerodinâmica contribuem decisivamente
+        para a estabilidade e suavização do escoamento. Ao sistematizar esses resultados e compartilhar os arquivos 3D
+        da configuração de 438,3 metros, o trabalho cumpre seu objetivo de apoiar estudantes e equipes iniciantes na
+        OBAFOG.
+      </p>
+
+      <h3 style="margin-top: 2rem;">Referências</h3>
+      <ul class="ref-list">
+        <li>BARROWMAN, J. S. <strong>The practical calculation of the aerodynamic characteristics of slender finned
+            vehicles</strong>. 1967. Dissertação (Mestrado) — Faculty of the School of Engineering and Architecture, The
+          Catholic University of America, Washington D.C., 1967.</li>
+        <li>CHANG, J. O. et al. Obtenção experimental do coeficiente de arrasto com o lançamento de foguetes de garrafas
+          PET. <strong>Caderno Brasileiro de Ensino de Física</strong>, 2019.</li>
+        <li>FONSECA, M. V. S. et al. Uma abordagem didática para a pressão interna de foguetes de garrafa PET
+          propulsionados pela reação química entre vinagre e bicarbonato de sódio. <strong>Revista Brasileira de Ensino
+            de Física</strong>, 2018.</li>
+        <li>LAPOLLI, M.; COELHO, L. Modelo empírico para estimativa de pressão interna em foguetes de garrafa PET. 2020.
+        </li>
+        <li>ROCHA, N. S. <strong>Oficinas pedagógicas de foguetes PET: uma proposta pedagógica para o ensino
+            experimental de física</strong>. 2025. Trabalho de Conclusão de Curso.</li>
+        <li>SOUSA, I. G. G.; DA SILVA, E. A. Variáveis influenciadoras nos voos de foguetes artesanais: uma alternativa
+          para o ensino. <strong>RCT — Revista de Ciência e Tecnologia</strong>, v. 10, 2024.</li>
+        <li>SOUZA, J. A. Um foguete de garrafas PET. <strong>Física na Escola</strong>, v. 8, n. 2, p. 4-11, 2007.</li>
+        <li>THORNTON, S. T.; MARION, J. B. <strong>Dinâmica clássica de partículas e sistemas</strong>. 5. ed. São
+          Paulo: Cengage Learning, 2011.</li>
+        <li>XAVIER, A. P. et al. Foguete de garrafa PET como ferramenta para o ensino de física. <strong>Revista
+            Multidisciplinar do Vale do Jequitinhonha — ReviVale</strong>, v. 2, n. 1, 2022.</li>
+      </ul>
+    </section>
+
+    <!-- RODAPÉ -->
+    <footer>
+      <div>
+        <strong style="color:var(--ink);">João Pedro Pinha de Medeiros · Luís Gustavo Silva Fortunato · Eduardo Kalven
+          da Silva Lino</strong><br />
+        Orientação: Prof. Ronivan Souza da Silva Suttini
+      </div>
+      <div style="text-align:right;">
+        <strong style="color:var(--green-dark);">IFMS — Mato Grosso do Sul</strong><br />
+        2026
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== JAVASCRIPT 100% PURO ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- Utilitário de formatação numérica PT-BR ---------- */
+      function fmt(n, dec) {
+        return Number(n).toFixed(dec).replace('.', ',');
+      }
+
+      /* ---------- 1. Menu Mobile & Botão Imprimir ---------- */
+      const menuBtn = document.getElementById('menuToggle');
+      const mobileNav = document.getElementById('mobileNav');
+      if (menuBtn && mobileNav) {
+        menuBtn.addEventListener('click', function () {
+          const isOpen = mobileNav.classList.toggle('open');
+          menuBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+        mobileNav.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () {
+            mobileNav.classList.remove('open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      const printBtn = document.getElementById('printBtn');
+      if (printBtn) {
+        printBtn.addEventListener('click', function () {
+          window.print();
+        });
+      }
+
+      /* ---------- 2. Accordion: 4.3 Opiniões e Análises dos Autores ---------- */
+      const triggers = document.querySelectorAll('.accordion-trigger');
+      triggers.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          const panel = document.getElementById(btn.getAttribute('aria-controls'));
+          const icon = btn.querySelector('.accordion-icon');
+
+          btn.setAttribute('aria-expanded', String(!expanded));
+          if (!expanded) {
+            panel.style.maxHeight = panel.scrollHeight + 'px';
+            if (icon) icon.textContent = '−';
+          } else {
+            panel.style.maxHeight = '0px';
+            if (icon) icon.textContent = '+';
+          }
+        });
+      });
+
+      /* ---------- 3. Renderizador de Gráficos SVG Nativos com Tooltips ---------- */
+      function renderLineChart(config) {
+        const wrap = document.getElementById(config.wrapId);
+        const tip = document.getElementById(config.tipId);
+        if (!wrap || !tip) return;
+
+        const W = 700;
+        const H = 260;
+        const pad = {top: 20, right: 28, bottom: 48, left: 58};
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', config.ariaLabel);
+
+        function mapX(xVal) {
+          return pad.left + ((xVal - config.xMin) / (config.xMax - config.xMin)) * plotW;
+        }
+        function mapY(yVal) {
+          return pad.top + plotH - ((yVal - config.yMin) / (config.yMax - config.yMin)) * plotH;
+        }
+
+        // Grade horizontal + rótulos Y
+        config.yTicks.forEach(function (yt) {
+          const y = mapY(yt);
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', pad.left);
+          line.setAttribute('x2', W - pad.right);
+          line.setAttribute('y1', y);
+          line.setAttribute('y2', y);
+          line.setAttribute('stroke', '#E5EAE6');
+          line.setAttribute('stroke-width', '1');
+          svg.appendChild(line);
+
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', pad.left - 10);
+          txt.setAttribute('y', y + 4);
+          txt.setAttribute('text-anchor', 'end');
+          txt.setAttribute('font-family', 'Inter, sans-serif');
+          txt.setAttribute('font-size', '11');
+          txt.setAttribute('fill', '#525860');
+          txt.textContent = yt;
+          svg.appendChild(txt);
+        });
+
+        // Eixos X e Y
+        const axisY = document.createElementNS(ns, 'line');
+        axisY.setAttribute('x1', pad.left);
+        axisY.setAttribute('x2', pad.left);
+        axisY.setAttribute('y1', pad.top);
+        axisY.setAttribute('y2', H - pad.bottom);
+        axisY.setAttribute('stroke', '#111315');
+        axisY.setAttribute('stroke-width', '1.2');
+        svg.appendChild(axisY);
+
+        const axisX = document.createElementNS(ns, 'line');
+        axisX.setAttribute('x1', pad.left);
+        axisX.setAttribute('x2', W - pad.right);
+        axisX.setAttribute('y1', H - pad.bottom);
+        axisX.setAttribute('y2', H - pad.bottom);
+        axisX.setAttribute('stroke', '#111315');
+        axisX.setAttribute('stroke-width', '1.2');
+        svg.appendChild(axisX);
+
+        // Rótulos X
+        config.points.forEach(function (pt) {
+          const x = mapX(pt.x);
+          const tick = document.createElementNS(ns, 'line');
+          tick.setAttribute('x1', x);
+          tick.setAttribute('x2', x);
+          tick.setAttribute('y1', H - pad.bottom);
+          tick.setAttribute('y2', H - pad.bottom + 5);
+          tick.setAttribute('stroke', '#111315');
+          svg.appendChild(tick);
+
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', x);
+          txt.setAttribute('y', H - pad.bottom + 20);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-family', 'Inter, sans-serif');
+          txt.setAttribute('font-size', '11');
+          txt.setAttribute('fill', '#525860');
+          txt.textContent = pt.label;
+          svg.appendChild(txt);
+        });
+
+        // Títulos dos eixos
+        const xTitle = document.createElementNS(ns, 'text');
+        xTitle.setAttribute('x', pad.left + plotW / 2);
+        xTitle.setAttribute('y', H - 6);
+        xTitle.setAttribute('text-anchor', 'middle');
+        xTitle.setAttribute('font-family', 'Inter, sans-serif');
+        xTitle.setAttribute('font-size', '11.5');
+        xTitle.setAttribute('font-weight', '600');
+        xTitle.setAttribute('fill', '#111315');
+        xTitle.textContent = config.xTitle;
+        svg.appendChild(xTitle);
+
+        const yTitle = document.createElementNS(ns, 'text');
+        yTitle.setAttribute('x', 16);
+        yTitle.setAttribute('y', pad.top + plotH / 2);
+        yTitle.setAttribute('text-anchor', 'middle');
+        yTitle.setAttribute('font-family', 'Inter, sans-serif');
+        yTitle.setAttribute('font-size', '11.5');
+        yTitle.setAttribute('font-weight', '600');
+        yTitle.setAttribute('fill', '#111315');
+        yTitle.setAttribute('transform', 'rotate(-90 16 ' + (pad.top + plotH / 2) + ')');
+        yTitle.textContent = 'Pressão (psi)';
+        svg.appendChild(yTitle);
+
+        // Linha conectando os pontos
+        const pathD = config.points.map(function (pt, idx) {
+          return (idx === 0 ? 'M ' : 'L ') + mapX(pt.x).toFixed(1) + ' ' + mapY(pt.y).toFixed(1);
+        }).join(' ');
+
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', pathD);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', config.lineColor || '#2F9E41');
+        path.setAttribute('stroke-width', '2.2');
+        path.setAttribute('stroke-dasharray', '5,4');
+        svg.appendChild(path);
+
+        // Pontos interativos
+        config.points.forEach(function (pt) {
+          const cx = mapX(pt.x);
+          const cy = mapY(pt.y);
+
+          const circle = document.createElementNS(ns, 'circle');
+          circle.setAttribute('cx', cx);
+          circle.setAttribute('cy', cy);
+          circle.setAttribute('r', '6');
+          circle.setAttribute('fill', '#111315');
+          circle.setAttribute('stroke', '#2F9E41');
+          circle.setAttribute('stroke-width', '2.5');
+          circle.style.cursor = 'pointer';
+
+          function showTip() {
+            const rect = svg.getBoundingClientRect();
+            const pxX = (cx / W) * rect.width;
+            const pxY = (cy / H) * rect.height;
+            tip.innerHTML = '<strong>' + pt.tipTitle + '</strong><br/>' + pt.y + ' psi';
+            tip.style.left = pxX + 'px';
+            tip.style.top = pxY + 'px';
+            tip.classList.add('visible');
+            circle.setAttribute('r', '8');
+          }
+
+          function hideTip() {
+            tip.classList.remove('visible');
+            circle.setAttribute('r', '6');
+          }
+
+          circle.addEventListener('mouseenter', showTip);
+          circle.addEventListener('mouseleave', hideTip);
+          circle.addEventListener('touchstart', function (e) {
+            e.preventDefault();
+            showTip();
+          }, {passive: false});
+
+          svg.appendChild(circle);
+        });
+
+        wrap.insertBefore(svg, tip);
+      }
+
+      // Gráfico 1: Bicarbonato x Pressão
+      renderLineChart({
+        wrapId: 'chart1Wrap',
+        tipId: 'tip1',
+        ariaLabel: 'Gráfico 1: Massa de bicarbonato versus pressão interna',
+        xTitle: 'Massa de bicarbonato de sódio (g)',
+        xMin: 20,
+        xMax: 78,
+        yMin: 70,
+        yMax: 82,
+        yTicks: [70, 72, 74, 76, 78, 80, 82],
+        lineColor: '#2F9E41',
+        points: [
+          {x: 28, y: 73, label: '28 g', tipTitle: '28 g de NaHCO₃'},
+          {x: 42, y: 80, label: '42 g', tipTitle: '42 g de NaHCO₃'},
+          {x: 56, y: 80, label: '56 g', tipTitle: '56 g de NaHCO₃'},
+          {x: 70, y: 80, label: '70 g', tipTitle: '70 g de NaHCO₃'},
+        ],
+      });
+
+      // Gráfico 2: Temperatura x Pressão
+      renderLineChart({
+        wrapId: 'chart2Wrap',
+        tipId: 'tip2',
+        ariaLabel: 'Gráfico 2: Temperatura do vinagre versus pressão interna',
+        xTitle: 'Temperatura do vinagre (°C)',
+        xMin: 36,
+        xMax: 64,
+        yMin: 85,
+        yMax: 97,
+        yTicks: [85, 87, 89, 91, 93, 95, 97],
+        lineColor: '#111315',
+        points: [
+          {x: 40, y: 87, label: '40 °C (313 K)', tipTitle: '40 °C (313,15 K)'},
+          {x: 50, y: 90, label: '50 °C (323 K)', tipTitle: '50 °C (323,15 K)'},
+          {x: 60, y: 95, label: '60 °C (333 K)', tipTitle: '60 °C (333,15 K)'},
+        ],
+      });
+
+      // Gráfico 3: Volume de Vinagre x Pressão
+      renderLineChart({
+        wrapId: 'chart3Wrap',
+        tipId: 'tip3',
+        ariaLabel: 'Gráfico 3: Volume de vinagre versus pressão interna',
+        xTitle: 'Volume de vinagre (mL)',
+        xMin: 120,
+        xMax: 1080,
+        yMin: 0,
+        yMax: 190,
+        yTicks: [0, 40, 80, 120, 160, 190],
+        lineColor: '#2F9E41',
+        points: [
+          {x: 200, y: 30, label: '200 mL', tipTitle: '200 mL de vinagre'},
+          {x: 400, y: 62, label: '400 mL', tipTitle: '400 mL de vinagre'},
+          {x: 600, y: 96, label: '600 mL', tipTitle: '600 mL de vinagre'},
+          {x: 800, y: 132, label: '800 mL', tipTitle: '800 mL de vinagre'},
+          {x: 1000, y: 173, label: '1000 mL', tipTitle: '1000 mL de vinagre'},
+        ],
+      });
+
+      /* ---------- 4. Calculadora 5.1: Estimativa Empírica (Calibrada no TCC) ---------- */
+      const slVolume = document.getElementById('slVolume');
+      const slBicarb = document.getElementById('slBicarb');
+      const slTemp = document.getElementById('slTemp');
+
+      // Interpolação linear por trechos
+      function lerpTable(x, pts) {
+        if (x <= pts[0][0]) return pts[0][1];
+        if (x >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const x0 = pts[i][0], y0 = pts[i][1];
+          const x1 = pts[i + 1][0], y1 = pts[i + 1][1];
+          if (x >= x0 && x <= x1) {
+            return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+          }
+        }
+        return pts[0][1];
+      }
+
+      // Pontos experimentais exatos do TCC (25 °C, 56 g)
+      const volPoints = [
+        [200, 30.0],
+        [400, 62.0],
+        [500, 80.0],
+        [600, 96.0],
+        [800, 132.0],
+        [1000, 173.0],
+      ];
+
+      // Ganho térmico experimental em relação a 25 °C (80 psi)
+      const thermalPoints = [
+        [25, 0.0],
+        [40, 7.0],
+        [50, 10.0],
+        [60, 15.0],
+      ];
+
+      function updateEmpiricalCalc() {
+        const vol = parseFloat(slVolume.value);
+        const mass = parseFloat(slBicarb.value);
+        const tempC = parseFloat(slTemp.value);
+
+        document.getElementById('valVolume').textContent = vol + ' mL';
+        document.getElementById('valBicarb').textContent = mass + ' g';
+        document.getElementById('valTemp').textContent = tempC + ' °C';
+
+        // 1. Pressão base pelo volume (Gráfico 3 + ponto 500 mL = 80 psi)
+        const pBase = lerpTable(vol, volPoints);
+
+        // 2. Fator de eficiência pela massa de bicarbonato (Gráfico 1: 28g=73/80, >=42g=1.0)
+        let factor = 1.0;
+        let limitante = 'Ácido acético (platô ≥ 42 g)';
+        if (mass < 28) {
+          factor = (mass / 28) * (73 / 80);
+          limitante = 'Bicarbonato de sódio (abaixo de 28 g)';
+        } else if (mass < 42) {
+          factor = (73 / 80) + ((mass - 28) / (42 - 28)) * (1 - 73 / 80);
+          limitante = 'Transição estequiométrica (28 g a 42 g)';
+        }
+
+        // 3. Ganho térmico (Gráfico 2)
+        const dThermal = lerpTable(tempC, thermalPoints);
+
+        const pFinalPsi = pBase * factor + dThermal;
+        const pFinalBar = pFinalPsi * 0.0689476;
+        const tempK = tempC + 273.15;
+
+        document.getElementById('outPsi').textContent = fmt(pFinalPsi, 1) + ' psi';
+        document.getElementById('outBar').textContent = fmt(pFinalBar, 2) + ' bar';
+        document.getElementById('outThermal').textContent = '+' + fmt(dThermal, 1) + ' psi';
+        document.getElementById('outTempK').textContent = fmt(tempK, 2) + ' K';
+        document.getElementById('outLimitante').textContent = limitante;
+
+        const alertEl = document.getElementById('safetyAlert');
+        if (pFinalPsi > 120) {
+          alertEl.classList.add('visible');
+        } else {
+          alertEl.classList.remove('visible');
+        }
+      }
+
+      [slVolume, slBicarb, slTemp].forEach(function (el) {
+        el.addEventListener('input', updateEmpiricalCalc);
+      });
+
+      document.getElementById('btnResetTCC').addEventListener('click', function () {
+        slVolume.value = '500';
+        slBicarb.value = '56';
+        slTemp.value = '25';
+        updateEmpiricalCalc();
+      });
+
+      updateEmpiricalCalc();
+
+      /* ---------- 5. Calculadora 5.2: Margem Estática ---------- */
+      const inCP = document.getElementById('inCP');
+      const inCG = document.getElementById('inCG');
+      const inD = document.getElementById('inD');
+
+      function updateME() {
+        const cp = parseFloat(inCP.value) || 0;
+        const cg = parseFloat(inCG.value) || 0;
+        const d = Math.max(0.5, parseFloat(inD.value) || 1);
+        const me = (cp - cg) / d;
+
+        document.getElementById('outME').textContent = fmt(me, 2);
+
+        const statusEl = document.getElementById('outMEStatus');
+        const descEl = document.getElementById('outMEDesc');
+
+        if (me < 1) {
+          statusEl.textContent = 'Estabilidade insuficiente (ME < 1)';
+          descEl.textContent = 'Risco de instabilidade em voo. Adiante o CG (massa na ogiva) ou recue o CP (aletas maiores).';
+        } else if (me <= 1.5) {
+          statusEl.textContent = 'Estabilidade adequada (ME ≈ 1)';
+          descEl.textContent = 'O CG está à frente do CP na proporção recomendada para voo estável e trajetória consistente.';
+        } else {
+          statusEl.textContent = 'Estabilidade excessiva (ME > 1,5)';
+          descEl.textContent = 'Estabilidade muito alta; maior sensibilidade a desvios causados por ventos laterais.';
+        }
+
+        // Atualiza régua minimalista
+        const maxRef = Math.max(cp, cg, 50) * 1.15;
+        const pctCG = Math.max(4, Math.min(96, (cg / maxRef) * 100));
+        const pctCP = Math.max(4, Math.min(96, (cp / maxRef) * 100));
+
+        document.getElementById('markCG').style.left = pctCG + '%';
+        document.getElementById('markCP').style.left = pctCP + '%';
+        document.getElementById('lblCG').textContent = 'CG (' + fmt(cg, 1) + ' cm)';
+        document.getElementById('lblCP').textContent = 'CP (' + fmt(cp, 1) + ' cm)';
+      }
+
+      [inCP, inCG, inD].forEach(function (el) {
+        el.addEventListener('input', updateME);
+      });
+      updateME();
+
+      /* ---------- 6. Tabela 1 Expansível (36 Materiais da Base de Lançamento) ---------- */
+      const materials = [
+        [1, 'Tubo de PVC, Ø 25 mm, comprimento de 3,5 cm', '6 un.'],
+        [2, 'Tubo de PVC, Ø 25 mm, comprimento de 8 cm', '4 un.'],
+        [3, 'Tubo de PVC, Ø 25 mm, comprimento de 10 cm', '1 un.'],
+        [4, 'Tubo de PVC, Ø 25 mm, comprimento de 16 cm', '1 un.'],
+        [5, 'Tubo de PVC, Ø 25 mm, comprimento de 22,5 cm', '1 un.'],
+        [6, 'Tubo de PVC, Ø 25 mm, comprimento de 36 cm', '2 un.'],
+        [7, 'Tubo de PVC, Ø 20 mm, comprimento de 10 cm', '1 un.'],
+        [8, 'Tubo de PVC, Ø 20 mm, comprimento de 18 cm', '1 un.'],
+        [9, 'Tubo de PVC, Ø 20 mm, comprimento de 18,5 cm', '2 un.'],
+        [10, 'Tubo de PVC, Ø 20 mm, comprimento de 28 cm', '2 un.'],
+        [11, 'Tubo de PVC, Ø 20 mm, comprimento de 110 cm', '2 un.'],
+        [12, 'Tê soldável em PVC, Ø 25 mm', '9 un.'],
+        [13, 'Tê soldável de redução em PVC, Ø 25 × 20 mm', '6 un.'],
+        [14, 'Encaixe soldável com rosca fêmea, Ø 25 mm × 3/4"', '15 un.'],
+        [15, 'Luva soldável em PVC, Ø 25 mm', '1 un.'],
+        [16, 'Luva soldável em PVC, Ø 50 mm', '1 un.'],
+        [17, 'Tê roscável, Ø 3/4", com conexão soldável para tubo de 25 mm', '2 un.'],
+        [18, 'Encaixe soldável com rosca macho, 25 mm × 3/4"', '2 un.'],
+        [19, 'Encaixe soldável com rosca fêmea, Ø 25 mm × 3/4"', '1 un.'],
+        [20, 'Tê roscável, Ø 3/4"', '1 un.'],
+        [21, 'Luva roscável, Ø 3/4"', '1 un.'],
+        [22, 'Niple roscável, Ø 3/4"', '4 un.'],
+        [23, 'Bucha de redução roscável em latão, Ø 3/4" × 1/4"', '1 un.'],
+        [24, 'Registro de válvula de esfera, Ø 3/4"', '1 un.'],
+        [25, 'Manômetro, faixa de 0–230 psi, conexão roscável de 1/4"', '1 un.'],
+        [26, 'Fita veda-rosca, 18 mm × 50 m', '1 un.'],
+        [27, 'Adesivo plástico para PVC, 75 g', '1 un.'],
+        [28, 'Massa epóxi (Durepoxi), 100 g', '1 un.'],
+        [29, 'Fita isolante, 20 m', '1 un.'],
+        [30, 'Abraçadeira de nylon, 4,8 mm × 300 mm', '6 un.'],
+        [31, 'Abraçadeira de nylon, 7,6 mm × 750 mm', '4 un.'],
+        [32, 'Abraçadeira metálica, 21–25 mm', '2 un.'],
+        [33, 'Abraçadeira metálica, 25–32 mm', '1 un.'],
+        [34, 'Parafuso com olhal em aço', '2 un.'],
+        [35, 'Prego de aço, ponta aguda', '1 un.'],
+        [36, 'Corda de poliéster trançado, Ø 8 mm, comprimento de 5 m', '2 un.'],
+      ];
+
+      const tbody = document.getElementById('materialsTbody');
+      if (tbody) {
+        materials.forEach(function (row) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td class="mono-inline">' + row[0] + '</td><td>' + row[1] + '</td><td class="mono-inline">' + row[2] + '</td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      const toggleTableBtn = document.getElementById('toggleTableBtn');
+      const tableWrap = document.getElementById('materialsTableWrap');
+      if (toggleTableBtn && tableWrap) {
+        toggleTableBtn.addEventListener('click', function () {
+          const open = tableWrap.classList.toggle('open');
+          toggleTableBtn.setAttribute('aria-expanded', String(open));
+          toggleTableBtn.textContent = open
+            ? '− Ocultar Tabela 1 (36 materiais da base de lançamento)'
+            : '+ Exibir Tabela 1 completa (36 materiais da base de lançamento)';
+        });
+      }
+    })();
+  </script>
+</body>
+
+</html>
